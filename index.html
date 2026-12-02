@@ -655,15 +655,14 @@ const MNT = (() => {
     try {
       K.Share.sendDefault({
         objectType: "feed",
-        content: { title: card.title, description: card.desc, imageUrl: OG_IMG, imageWidth: 800, imageHeight: 400, link: { mobileWebUrl: card.url, webUrl: card.url } },
+        content: Object.assign({ title: card.title }, card.desc ? { description: card.desc } : {}, { imageUrl: OG_IMG, imageWidth: 800, imageHeight: 400, link: { mobileWebUrl: card.url, webUrl: card.url } }),
         buttonTitle: card.button,
       });
     } catch (x) { err.textContent = "카카오톡 공유를 열지 못했어요. 메시지 복사로 보내주세요. (" + (x && x.message || x) + ")"; }
   }
   $("k-invite").addEventListener("click", () => {
     const url = siteUrl(); if (!/^https:\/\//.test(url)) return ($("k-invite-err").textContent = "1단계에 https 로 시작하는 사이트 주소를 적어주세요.");
-    const names = roster();
-    kshare("k-invite-err", { title: "연말 마니또에 초대할게요", desc: (names.length ? "이름은 꼭 이렇게: " + names.join(", ") + "\n" : "") + "버튼을 눌러 참가 등록하고, 나온 코드를 단톡방에 올려줘!", url, button: "참가 등록하러 가기" });
+    kshare("k-invite-err", { title: "연말 마니또에 초대할게요", url, button: "참가 등록하러 가기" });
   });
   $("k-result").addEventListener("click", () => {
     if (!resultUrl) return ($("k-result-err").textContent = "먼저 추첨해 주세요.");
