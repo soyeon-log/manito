@@ -815,7 +815,7 @@ const MNT = (() => {
     if (cardState === "none") return (e2.textContent = "카카오톡 결과 카드는 아래 'GitHub 자동 반영'에 토큰을 저장해야 보낼 수 있어요. 지금은 메시지 복사하기로 보내주세요.");
     if (cardState === "pending") return (e2.textContent = "GitHub에 결과를 올리는 중이에요. 잠시 후 다시 눌러주세요.");
     if (cardState === "fail") return (e2.textContent = "GitHub에 올리지 못해서 카드로 보낼 수 없어요. 메시지 복사하기로 보내주세요.");
-    kshare("k-result-err", { title: (gTitle() || "마니또") + " 추첨 끝!", desc: drawnAt + " · 버튼을 누르고 내 이름을 고른 뒤 비밀번호를 넣으면 내 마니또가 나와요.", url: cardUrl, button: "내 마니또 확인하기" });
+    kshare("k-result-err", { title: (gTitle() || "마니또") + " 추첨 끝!", desc: drawnAt + " · 내 이름 고르고 비밀번호 넣기", url: cardUrl, button: "내 마니또 확인하기" });
   });
 
   let res = null, fresh = null;
