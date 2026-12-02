@@ -835,16 +835,26 @@ const MNT = (() => {
     const o = document.createElement("option"); o.value = "";
     o.textContent = res ? "이름을 골라주세요" : "결과 코드를 먼저 붙여넣어 주세요"; sel.appendChild(o);
     if (res) for (const r of res.rows) { const op = document.createElement("option"); op.value = op.textContent = r.name; sel.appendChild(op); }
-    sel.disabled = !res; $("r-more").hidden = !res;
+    sel.disabled = !res;
     fresh = null; $("r-stale").hidden = true;
-    if (res && res.at) { const mine = res; ghCurrent().then((cur) => {
-      if (res !== mine || !cur) return;
+    if (!res || !res.at) { $("r-more").hidden = !res; return; }
+    const mine = res, fromLink = raw === linkCode;
+    $("r-more").hidden = true; $("r-hint").textContent = "최신 결과인지 확인하는 중…";
+    let settled = false;
+    const open = () => { if (settled || res !== mine) return; settled = true; $("r-hint").textContent = `${mine.rows.length}명의 결과 코드를 읽었어요.`; $("r-more").hidden = false; if (fromLink) { $("r-paste").hidden = true; $("r-linkok").hidden = false; } paintAt(); };
+    setTimeout(open, 4000);
+    ghCurrent().then((cur) => {
+      if (settled || res !== mine) return;
+      if (!cur) return open();
       fresh = cur.at === 0 ? "reset" : cur.at > mine.at ? "old" : "latest";
+      if (fresh === "latest") return open();
+      settled = true;
       const st = $("r-stale");
       st.textContent = fresh === "reset" ? "주최자가 이 마니또를 초기화했어요. 이 결과는 지난 결과이니, 새 결과를 기다려 주세요."
-        : fresh === "old" ? `지난 결과예요. 주최자가 ${when(cur.at).replace(" 추첨", "")}에 다시 추첨했어요. 가장 최근에 받은 카드로 확인해 주세요.` : "";
-      st.hidden = fresh === "latest"; paintAt();
-    }); }
+        : `지난 결과예요. 주최자가 ${when(cur.at).replace(" 추첨", "")}에 다시 추첨했어요. 가장 최근에 받은 카드로 확인해 주세요.`;
+      st.hidden = false; $("r-more").hidden = true; $("r-linkok").hidden = true; $("r-hint").textContent = "";
+      if (fromLink) $("r-paste").hidden = true;
+    });
   });
   $("p-reveal").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -862,9 +872,10 @@ const MNT = (() => {
   });
   function applyLink() {
     $("r-code").value = linkCode; $("r-code").dispatchEvent(new Event("input"));
-    const ok = !$("r-more").hidden;
-    $("r-paste").hidden = ok; $("r-linkok").hidden = !ok;
-    if (ok && res && res.at) $("r-linkok").textContent = `결과를 불러왔어요 (${when(res.at)}). 내 이름을 고르고 비밀번호를 넣어주세요.`;
+    const ok = !!res;
+    if (!ok) { $("r-paste").hidden = false; $("r-linkok").hidden = true; return; }
+    if (!res.at) { $("r-paste").hidden = true; $("r-linkok").hidden = false; }
+    if (res.at) $("r-linkok").textContent = `결과를 불러왔어요 (${when(res.at)}). 내 이름을 고르고 비밀번호를 넣어주세요.`;
   }
   ready = true; if (linkCode) applyLink();
   $("r-hide").addEventListener("click", () => { $("r-out").hidden = true; $("r-who").textContent = ""; $("r-form").hidden = false; });
