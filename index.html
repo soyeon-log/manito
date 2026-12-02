@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리끼리 마니또</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a small year-end party among friends; warm but tidy
+   IDEA sealed envelopes passed around a table in a circle: nobody opens anyone else's
+   PICTURE six sealed envelopes on a ring with arrows, a gift in the middle, no names
+   COLOUR white ground, holiday red field, pine green support, gold seal accent
+   TYPE Jua for display + Gothic A1 for text
+   LAYOUT laptop: red band with title left, ring right; below, step tabs + form with a side note. phone: title, ring, tabs, form */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170d10);--ink:light-dark(#1d1416,#f6ecee);--mute:light-dark(#6c5a5e,#bfaeb2);--red:#d62f46;--redd:light-dark(#b8233a,#e0546a);--pine:light-dark(#1f6b4f,#5cc39a);--gold:#f2b134;--card:light-dark(#fff,#221418);--line:light-dark(#ead9dc,#3a2a2e);--soft:light-dark(#fbf1f2,#2a1a1e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Gothic A1",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--red);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+h1{font:400 clamp(38px,6vw,56px)/1.05 Jua,sans-serif;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
+.lead{font-size:17px;margin:0 0 22px;max-width:30em;opacity:.95}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+.steps b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--red);font:400 18px Jua,sans-serif}
+.steps span{padding-top:5px}
+body:not(.org) #t-draw{display:none}
+body:not(.org):not(.intro) .lead,body:not(.org):not(.intro) .steps,body:not(.org):not(.intro) .fig,body:not(.org):not(.intro) .tabs,body:not(.org):not(.intro) aside,body:not(.org):not(.intro) .ftxt{display:none}
+body:not(.org):not(.intro) .hero{padding-block:16px}
+body:not(.org):not(.intro) .hero .wrap{grid-template-columns:minmax(0,1fr);max-width:560px}
+body:not(.org):not(.intro) .hero h1{font-size:26px;margin:0}
+body:not(.org):not(.intro) .main{padding-top:18px}
+body:not(.org):not(.intro) .main .wrap{grid-template-columns:minmax(0,1fr);max-width:560px}
+body:not(.org):not(.intro) #again{margin:0 0 10px}
+#j-form[hidden],.reveal[hidden],#r-form[hidden],#r-more[hidden],#r-paste[hidden],#r-linkok[hidden]{display:none}
+#p-join .tip{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;margin:4px 0 0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px}
+.link.mute{color:var(--mute);font-weight:400;font-size:14px}
+body.org #again,body.org .steps,body.org .tabs{display:none}
+body:not(.intro) #intro{display:none}
+body.intro .tabs,body.intro form.panel,body.intro aside,body.intro .steps,body.intro #again{display:none}
+body.intro .main .wrap{grid-template-columns:minmax(0,1fr);max-width:820px}
+.slide{display:grid;grid-template-columns:120px minmax(0,1fr);gap:24px;align-items:start}
+.slide[hidden]{display:none}
+.slide svg{width:120px;height:120px}
+.slide p{margin:0 0 12px;font-size:17px}
+.slide ol{margin:0 0 12px;padding-left:1.2em;display:grid;gap:10px;font-size:17px}
+.ostep{border-top:1px solid var(--line);padding-top:18px;margin-top:22px}
+.ostep h3{display:flex;align-items:center;gap:10px;margin:0;font:400 22px/1.2 Jua,sans-serif}
+.ostep h3 b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font:400 17px Jua,sans-serif}
+.ostep.done h3 b{background:var(--pine)}
+.roll{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.roll li{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);font-size:15px}
+.roll li.yes{border-color:var(--pine);background:color-mix(in srgb,var(--pine) 10%,transparent)}
+.roll li.yes i{color:var(--pine);font-style:normal;font-weight:800}
+.roll li i{font-style:normal;color:var(--mute);white-space:nowrap}
+.slide ol.rules{list-style:none;padding:0;margin:6px 0 0;gap:8px}
+.rules li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:10px 12px}
+.rules b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font:400 16px Jua,sans-serif}
+.slide .tip{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px}
+.inav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
+.inav .btn{margin-top:0}
+.dots{display:flex;gap:8px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--red)}
+.link{background:none;border:0;padding:0 4px;color:var(--redd);text-decoration:underline;font:600 15px "Gothic A1",sans-serif;cursor:pointer;min-height:44px}
+.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:20px}
+.choice .btn{margin-top:0;width:100%}
+#again{margin:-6px 0 8px}
+@media(max-width:600px){.slide{grid-template-columns:minmax(0,1fr);gap:12px}.slide svg{width:72px;height:72px}.hero .fig{max-width:170px}.hero{padding-block:22px}.hero h1{margin-bottom:8px}.lead{margin-bottom:8px}}
+body,h1,h2,p,li{word-break:keep-all;overflow-wrap:anywhere}
+.steps li{opacity:.6}
+.steps li.now{opacity:1}
+.steps li.now span{font-weight:800}
+.fig{position:relative;aspect-ratio:1/1;max-width:440px;width:100%;justify-self:center}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.ring{transform-origin:200px 200px;animation:turn 60s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.ring{animation:none}}
+.main .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.tab{flex:1 1 140px;min-height:52px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font:600 16px "Gothic A1",sans-serif;cursor:pointer;padding:8px 12px}
+.tab small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.tab[aria-selected=true]{border-color:var(--red);background:var(--soft)}
+.tab:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,30px)}
+.panel[hidden]{display:none}
+h2{font:400 30px/1.1 Jua,sans-serif;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 20px}
+label{display:block;font-weight:600;margin:16px 0 6px}
+input,textarea,select{width:100%;font:16px "Gothic A1",sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:11px 13px}
+textarea{min-height:120px;resize:vertical;font-size:14px;word-break:break-all}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;margin-top:20px;border:0;border-radius:12px;background:var(--red);color:#fff;font:700 16px "Gothic A1",sans-serif;cursor:pointer}
+.btn:hover{background:#bd243a}
+.btn:disabled{opacity:.55;cursor:progress}
+.btn.ghost{background:transparent;color:var(--redd);border:2px solid var(--red)}
+.out{margin-top:22px;padding:18px;border-radius:14px;background:var(--soft);border:1px dashed var(--red)}
+.out[hidden]{display:none}
+.out h3{margin:0 0 8px;font-size:17px}
+.out textarea{min-height:90px;background:var(--card)}
+.err{color:var(--redd);font-weight:600;margin:12px 0 0;min-height:1em}
+.ok{color:var(--pine);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{padding:4px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.reveal{text-align:center;padding:26px 16px}
+.reveal .who{font:400 clamp(40px,9vw,64px)/1.1 Jua,sans-serif;color:var(--red);margin:6px 0 10px;overflow-wrap:anywhere}
+.note{font-size:15px;background:var(--card);border-radius:12px;padding:10px 14px;margin-top:12px;white-space:pre-wrap;text-align:left}
+aside{font-size:15px}
+aside h3{font:400 22px/1.2 Jua,sans-serif;margin:0 0 10px}
+aside ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
+aside .box{border-top:3px solid var(--pine);padding-top:14px;margin-bottom:26px}
+footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:860px){.hero .wrap,.main .wrap{grid-template-columns:minmax(0,1fr)}.fig{max-width:300px}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>우리끼리 마니또</h1>
+      <p class="lead" id="lead">주최자도, 이 사이트도 누가 누구의 마니또인지 모르는 추첨이에요. 결과는 각자 정한 비밀번호로만 열립니다.</p>
+      <ol class="steps">
+        <li id="s-join"><b>1</b><span>모두 각자 <strong>참가 등록</strong>을 하고, 나온 참가 코드를 단톡방에 올려요.</span></li>
+        <li id="s-draw"><b>2</b><span>주최자가 코드를 모아 추첨하고, 결과 코드를 단톡방에 올려요. 이건 기다리기만 하면 돼요.</span></li>
+        <li id="s-reveal"><b>3</b><span>각자 <strong>결과 확인</strong>에서 비밀번호로 자기 마니또만 열어봐요.</span></li>
+      </ol>
+    </div>
+    <div class="fig" aria-label="여섯 개의 봉인된 봉투가 원을 따라 차례로 연결된 그림">
+      <svg viewBox="0 0 400 400" role="img">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker>
+          <g id="env">
+            <rect x="-38" y="-26" width="76" height="52" rx="6" fill="#fff"/>
+            <path d="M-38 -20L0 6L38 -20" fill="none" stroke="#f1c9cf" stroke-width="3"/>
+            <rect x="-38" y="16" width="76" height="10" rx="4" fill="#f4dfe2"/>
+            <circle r="12" cy="4" fill="#f2b134"/>
+            <circle r="7" cy="4" fill="none" stroke="#c98a12" stroke-width="2"/>
+          </g>
+        </defs>
+        <circle cx="200" cy="200" r="132" fill="none" stroke="#ffffff55" stroke-width="2" stroke-dasharray="4 8"/>
+        <g class="ring" id="ring"></g>
+        <g transform="translate(200 206)">
+          <ellipse cy="52" rx="58" ry="9" fill="#00000026"/>
+          <rect x="-50" y="-22" width="100" height="70" rx="6" fill="#1f6b4f"/>
+          <rect x="-58" y="-42" width="116" height="26" rx="6" fill="#23805d"/>
+          <rect x="-9" y="-42" width="18" height="90" fill="#f2b134"/>
+          <path d="M0 -42C-30 -78 -52 -48 0 -42C52 -48 30 -78 0 -42" fill="none" stroke="#f2b134" stroke-width="8" stroke-linejoin="round"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<main class="band main">
+  <div class="wrap">
+    <section>
+      <div class="panel" id="intro" aria-live="polite">
+        <div class="slide" data-i="0">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="108" rx="44" ry="6" fill="#00000018"/><rect x="18" y="50" width="84" height="56" rx="6" fill="#d62f46"/><rect x="12" y="36" width="96" height="20" rx="5" fill="#e8495f"/><rect x="53" y="36" width="14" height="70" fill="#f2b134"/><path d="M60 36C38 10 20 32 60 36C100 32 82 10 60 36" fill="none" stroke="#f2b134" stroke-width="7" stroke-linejoin="round"/></svg>
+          <div>
+            <h2>연말 마니또에 초대됐어요</h2>
+            <p>각자 한 명에게 몰래 선물을 준비하는 이벤트예요. 이 사이트는 <strong>주최자도 모르게</strong> 짝을 뽑아줘요.</p>
+            <ol class="rules">
+              <li><b>1</b><span><strong>12월 12일까지</strong> 누가 내 마니또인지 비밀로 지켜요.</span></li>
+              <li><b>2</b><span>선물은 <strong>만원 이하</strong>로 준비해요.</span></li>
+              <li><b>3</b><span>선물은 <strong>무조건 포장</strong>해서 가져와요.</span></li>
+            </ol>
+          </div>
+        </div>
+        <div class="slide" data-i="1" hidden>
+          <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="30" y="8" width="60" height="104" rx="10" fill="#1d1416"/><rect x="35" y="18" width="50" height="84" rx="4" fill="#fff"/><rect x="40" y="28" width="34" height="14" rx="7" fill="#f2b134"/><rect x="46" y="50" width="34" height="14" rx="7" fill="#d62f46"/><rect x="40" y="72" width="28" height="14" rx="7" fill="#f2b134"/></svg>
+          <div>
+            <h2>할 일은 딱 두 번이에요</h2>
+            <ol>
+              <li><strong>지금</strong>: 이름과 비밀번호를 정하면 <strong>참가 코드</strong>가 나와요. 그걸 복사해서 단톡방에 올리면 끝.</li>
+              <li><strong>나중에</strong>: 주최자가 단톡방에 <strong>결과 링크</strong>를 올려줘요. 링크를 누르고 내 이름을 고른 뒤 비밀번호를 넣으면 내 마니또가 나와요.</li>
+            </ol>
+            <p class="tip">코드는 MNT1 로 시작하는 길고 이상한 글자예요. 정상이니 놀라지 말고 통째로 복사해 주세요.</p>
+          </div>
+        </div>
+        <div class="slide" data-i="2" hidden>
+          <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M38 54V38a22 22 0 0 1 44 0v16" fill="none" stroke="#6c5a5e" stroke-width="9"/><rect x="24" y="52" width="72" height="56" rx="10" fill="#f2b134"/><circle cx="60" cy="76" r="8" fill="#7a4d00"/><rect x="56" y="78" width="8" height="16" rx="3" fill="#7a4d00"/></svg>
+          <div>
+            <h2>비밀번호만 꼭 기억해 주세요</h2>
+            <p>내 비밀번호는 <strong>주최자도 모르고, 잊어버리면 아무도 찾아줄 수 없어요.</strong> 결과를 볼 때 다시 필요해요.</p>
+            <p class="tip">생일이나 1234처럼 쉬운 건 피하고, 카톡 '나와의 채팅'에 적어두면 안전해요.</p>
+            <div class="choice">
+              <button class="btn" type="button" data-go="join">참가 등록하러 가기</button>
+            </div>
+          </div>
+        </div>
+        <div class="inav">
+          <button class="btn ghost" type="button" id="i-prev">이전</button>
+          <div class="dots" id="i-dots"><i></i><i></i><i></i></div>
+          <button class="btn" type="button" id="i-next">다음</button>
+        </div>
+      </div>
+      <button class="link" type="button" id="again">← 처음 화면</button>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="t-join" data-v="join">① 참가 등록<small>모두 각자</small></button>
+        <button class="tab" role="tab" id="t-draw" data-v="draw">② 주최자 진행<small>명단 · 코드 모으기 · 추첨</small></button>
+        <button class="tab" role="tab" id="t-reveal" data-v="reveal">③ 결과 확인<small>결과 코드를 받은 뒤</small></button>
+      </div>
+
+      <form class="panel" id="p-join" novalidate>
+        <h2>참가 등록</h2>
+        <div id="j-form">
+        <label for="j-name">내 이름</label>
+        <input id="j-name" maxlength="20" autocomplete="off" placeholder="예: 박선영">
+        <p class="hint">성까지 포함한 본인 이름을 써주세요.</p>
+        <label for="j-pw">비밀번호</label>
+        <input id="j-pw" type="password" autocomplete="new-password">
+        <p class="hint">4자 이상. 숫자만 쓰기보다 글자를 섞으면 더 안전해요. 잊으면 아무도 찾아줄 수 없어요.</p>
+        <label for="j-pw2">비밀번호 확인</label>
+        <input id="j-pw2" type="password" autocomplete="new-password">
+        <button class="btn" id="j-go" type="submit">참가 코드 만들기</button>
+        <p class="err" id="j-err" role="alert"></p>
+        </div>
+        <p class="tip" id="j-tip">코드는 MNT1 로 시작하는 길고 이상한 글자예요. 정상이니 놀라지 말고 통째로 복사해서 단톡방에 올려주세요.</p>
+        <div class="out" id="j-out" hidden>
+          <h3>참가 코드가 나왔어요</h3>
+          <textarea id="j-code" readonly></textarea>
+          <button class="btn" type="button" data-copy="j-code">복사하기</button>
+          <p class="hint">복사해서 단톡방에 붙여넣으면 끝!</p>
+        </div>
+      </form>
+
+      <form class="panel" id="p-draw" novalidate hidden>
+        <h2>주최자 진행판</h2>
+        <p class="sub">위에서부터 차례로 하면 돼요. 추첨 결과는 이 화면에도 나오지 않아요.</p>
+
+        <section class="ostep" id="o1">
+          <h3><b>1</b>명단 정하고 초대하기</h3>
+          <label for="o-roster">참가자 이름 (쉼표나 줄바꿈으로 구분, 나 포함)</label>
+          <textarea id="o-roster" style="min-height:70px" placeholder="이소연, 박선영, 김민지, 정영주, 최유나, 한지수"></textarea>
+          <label for="o-url">친구들에게 보낼 사이트 주소</label>
+          <input id="o-url" placeholder="https://아이디.github.io/manito/">
+          <p class="hint">주소 끝에 #draw 를 붙이지 마세요. 그건 주최자 전용이에요.</p>
+          <label for="o-invite">초대 메시지</label>
+          <textarea id="o-invite" readonly style="min-height:210px"></textarea>
+          <button class="btn" type="button" data-copy="o-invite">메시지 복사하기</button>
+          <p class="hint">나도 참가자예요. 내 참가 코드도 꼭 만들어서 2단계에 함께 넣어주세요.</p>
+          <button class="btn ghost" type="button" data-friend="join">나도 참가 등록하기 →</button>
+        </section>
+
+        <section class="ostep" id="o2">
+          <h3><b>2</b>참가 코드 모으기</h3>
+          <label for="d-codes">단톡방 대화 붙여넣기</label>
+          <textarea id="d-codes" placeholder="친구들이 코드를 올린 대화를 통째로 복사해서 붙여넣으세요. 여러 번 나눠 붙여도 돼요."></textarea>
+          <p class="hint" id="o-count" aria-live="polite"></p>
+          <ul class="roll" id="o-roll"></ul>
+          <p class="err" id="o-extra"></p>
+        </section>
+
+        <section class="ostep" id="o3">
+          <h3><b>3</b>추첨하기</h3>
+          <label for="d-note">결과와 함께 보여줄 안내</label>
+          <textarea id="d-note" maxlength="200" style="min-height:110px">규칙 다시 한번!
+1. 12월 12일까지 비밀 유지
+2. 선물은 만원 이하
+3. 무조건 포장해 오기</textarea>
+          <button class="btn" id="d-go" type="submit">추첨하기</button>
+          <p class="err" id="d-err" role="alert"></p>
+        </section>
+
+        <section class="ostep" id="o4">
+          <h3><b>4</b>결과 보내기</h3>
+          <p class="hint" id="o4-wait">추첨을 마치면 여기에 단톡방에 올릴 메시지가 나와요.</p>
+          <div class="out" id="d-out" hidden>
+            <p class="ok" id="d-sum"></p>
+            <textarea id="d-code" readonly style="min-height:150px"></textarea>
+            <button class="btn" type="button" data-copy="d-code">메시지 복사하기</button>
+            <p class="hint">이 메시지 하나만 단톡방에 올리면 돼요. 친구들은 메시지를 통째로 복사해 붙여넣어도 코드를 알아서 찾아요. 다시 추첨하면 이전 결과는 쓸 수 없게 되니, 이미 올렸다면 새 메시지로 바꿔 올려주세요.</p>
+            <button class="btn ghost" type="button" data-friend="reveal">내 마니또도 확인하기 →</button>
+          </div>
+        </section>
+      </form>
+
+      <form class="panel" id="p-reveal" novalidate hidden>
+        <div id="r-form">
+        <h2>내 마니또 확인</h2>
+        <p class="ok" id="r-linkok" hidden>결과를 불러왔어요. 내 이름을 고르고 비밀번호를 넣어주세요.</p>
+        <div id="r-paste">
+        <label for="r-code">주최자가 올린 메시지 붙여넣기</label>
+        <textarea id="r-code" placeholder="메시지를 통째로 복사해서 붙여넣어 주세요"></textarea>
+        <p class="hint" id="r-hint" aria-live="polite"></p>
+        </div>
+        <div id="r-more" hidden>
+        <label for="r-name">내 이름</label>
+        <select id="r-name" disabled><option value="">결과 코드를 먼저 붙여넣어 주세요</option></select>
+        <label for="r-pw">내 비밀번호</label>
+        <input id="r-pw" type="password" autocomplete="current-password">
+        <button class="btn" id="r-go" type="submit">내 마니또 열기</button>
+        </div>
+        <p class="err" id="r-err" role="alert"></p>
+        </div>
+        <div class="reveal" id="r-out" hidden>
+          <div>내가 선물할 사람은</div>
+          <div class="who" id="r-who"></div>
+          <div>입니다. 끝까지 비밀로!</div>
+          <div class="note" id="r-note" hidden></div>
+          <button class="btn ghost" type="button" id="r-hide">다시 가리기</button>
+        </div>
+      </form>
+    </section>
+
+    <aside>
+      <div class="box">
+        <h3>왜 주최자도 모를까요</h3>
+        <ul>
+          <li>비밀번호는 각자 정하고, 참가 코드 안에는 비밀번호로 잠긴 열쇠만 들어 있어요.</li>
+          <li>추첨은 주최자 브라우저에서 돌아가지만, 배정표는 화면에 나오지 않고 각자의 열쇠로 바로 잠겨요.</li>
+          <li>이 페이지는 서버에 아무것도 저장하지 않아요. 결과는 단톡방의 결과 코드 안에만 있어요.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>배정 방식</h3>
+        <ul>
+          <li>모두를 무작위 순서로 한 바퀴 원에 세우고, 다음 사람에게 선물해요.</li>
+          <li>나 자신이 걸리는 일도, 둘이 서로 주고받는 짝도 생기지 않아요 (3명 이상일 때).</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>알아둘 한계</h3>
+        <ul>
+          <li>비밀번호를 잊으면 다시 추첨해야 해요.</li>
+          <li>한 명이 다시 등록하면 결과 코드도 새로 만들어야 해요.</li>
+          <li>쉬운 비밀번호는 결과 코드만 가진 사람이 오래 대입해서 풀 수도 있어요.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="band"><div class="wrap foot"><span class="ftxt">이 사이트는 이름, 비밀번호, 결과를 어디에도 저장하지 않아요. 모든 잠금과 풀기는 내 폰 안에서만 일어나요.</span><button class="link mute" type="button" id="mode">주최자 화면 열기</button></div></footer>
+
+<script id="core">
+const MNT = (() => {
+  const C = globalThis.crypto, S = C.subtle, enc = new TextEncoder(), dec = new TextDecoder();
+  const ITER = 600000, PAD = 64;
+  const b64u = (buf) => { const b = new Uint8Array(buf); let s = ""; for (const x of b) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+  const unb64u = (s) => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; const r = atob(s), b = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) b[i] = r.charCodeAt(i); return b; };
+  const rnd = (n) => C.getRandomValues(new Uint8Array(n));
+  const EC = { name: "ECDH", namedCurve: "P-256" };
+  async function pwKey(pw, salt) {
+    const base = await S.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]);
+    return S.deriveKey({ name: "PBKDF2", salt, iterations: ITER, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  async function shared(priv, pub, ctx) {
+    const bits = await S.deriveBits({ name: "ECDH", public: pub }, priv, 256);
+    const h = await S.digest("SHA-256", new Uint8Array([...new Uint8Array(bits), ...enc.encode("manito1|" + ctx)]));
+    return S.importKey("raw", h, "AES-GCM", false, ["encrypt", "decrypt"]);
+  }
+  function pad(name) {
+    const b = enc.encode(name); if (b.length > PAD - 1) throw new Error("이름이 너무 길어요");
+    const out = rnd(PAD); out[0] = b.length; out.set(b, 1); return out;
+  }
+  const unpad = (b) => dec.decode(b.slice(1, 1 + b[0]));
+  async function register(name, pw) {
+    const kp = await S.generateKey(EC, true, ["deriveBits"]);
+    const pub = await S.exportKey("raw", kp.publicKey);
+    const pk8 = await S.exportKey("pkcs8", kp.privateKey);
+    const salt = rnd(16), iv = rnd(12);
+    const wk = await pwKey(pw, salt);
+    const ep = await S.encrypt({ name: "AES-GCM", iv, additionalData: enc.encode(name) }, wk, pk8);
+    return "MNT1R." + [b64u(enc.encode(name)), b64u(pub), b64u(salt), b64u(iv), b64u(ep)].join(".");
+  }
+  function parseRegs(text) {
+    const found = text.match(/MNT1R\.[A-Za-z0-9_\-.]+/g) || [];
+    const map = new Map(); let dup = 0;
+    for (const c of found) {
+      const p = c.slice(6).split(".");
+      if (p.length !== 5) continue;
+      try {
+        const name = dec.decode(unb64u(p[0])).trim();
+        if (!name) continue;
+        if (map.has(name)) dup++;
+        map.set(name, { name, pub: unb64u(p[1]), salt: p[2], iv: p[3], ep: p[4] });
+      } catch (e) { }
+    }
+    return { regs: [...map.values()], dup };
+  }
+  function cycle(n) {
+    const a = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) { const r = new Uint32Array(1); let j; do { C.getRandomValues(r); j = r[0] % (i + 1); } while (r[0] >= Math.floor(2 ** 32 / (i + 1)) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    const to = new Array(n); for (let k = 0; k < n; k++) to[a[k]] = a[(k + 1) % n]; return to;
+  }
+  async function draw(regs, note) {
+    const n = regs.length; if (n < 3) throw new Error("3명 이상 필요해요");
+    const eph = await S.generateKey(EC, false, ["deriveBits"]);
+    const ephPub = await S.exportKey("raw", eph.publicKey);
+    let to = cycle(n);
+    const rows = [];
+    for (let i = 0; i < n; i++) {
+      const g = regs[i];
+      const pub = await S.importKey("raw", g.pub, EC, false, []);
+      const k = await shared(eph.privateKey, pub, g.name);
+      const iv2 = rnd(12);
+      const ct = await S.encrypt({ name: "AES-GCM", iv: iv2, additionalData: enc.encode(g.name) }, k, pad(regs[to[i]].name));
+      rows.push([b64u(enc.encode(g.name)), g.salt, g.iv, g.ep, b64u(iv2), b64u(ct)].join("."));
+    }
+    to = null;
+    return "MNT1X." + b64u(ephPub) + "." + b64u(enc.encode(note || "")) + "~" + rows.join("~") + "~E" + n.toString(36);
+  }
+  function parseResult(text) {
+    const m = text.match(/MNT1X\.[A-Za-z0-9_\-.~]+/); if (!m) return null;
+    const parts = m[0].slice(6).split("~"); const head = parts.shift().split(".");
+    const end = /^E([0-9a-z]+)$/.exec(parts.pop() || "");
+    if (head.length !== 2 || !parts.length || !end || parseInt(end[1], 36) !== parts.length) return null;
+    if (parts.some((r) => r.split(".").length !== 6)) return null;
+    const rows = parts.map((r) => { const p = r.split("."); return p.length === 6 ? { name: dec.decode(unb64u(p[0])), salt: unb64u(p[1]), iv: unb64u(p[2]), ep: unb64u(p[3]), iv2: unb64u(p[4]), ct: unb64u(p[5]) } : null; }).filter(Boolean);
+    return { ephPub: unb64u(head[0]), note: dec.decode(unb64u(head[1])), rows };
+  }
+  async function reveal(res, name, pw) {
+    const r = res.rows.find((x) => x.name === name); if (!r) throw new Error("결과에 없는 이름이에요");
+    let pk8;
+    try { pk8 = await S.decrypt({ name: "AES-GCM", iv: r.iv, additionalData: enc.encode(name) }, await pwKey(pw, r.salt), r.ep); }
+    catch (e) { throw new Error("비밀번호가 맞지 않아요"); }
+    const priv = await S.importKey("pkcs8", pk8, EC, false, ["deriveBits"]);
+    const pub = await S.importKey("raw", res.ephPub, EC, false, []);
+    const k = await shared(priv, pub, name);
+    return unpad(new Uint8Array(await S.decrypt({ name: "AES-GCM", iv: r.iv2, additionalData: enc.encode(name) }, k, r.ct)));
+  }
+  return { register, parseRegs, draw, parseResult, reveal, cycle };
+})();
+</script>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const ring = $("ring");
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 - Math.PI / 2, x = 200 + 132 * Math.cos(a), y = 200 + 132 * Math.sin(a);
+    const b = a + 0.62, b2 = a + (Math.PI * 2) / 6 - 0.62;
+    const arc = document.createElementNS(NS, "path");
+    arc.setAttribute("d", `M${200 + 132 * Math.cos(b)} ${200 + 132 * Math.sin(b)}A132 132 0 0 1 ${200 + 132 * Math.cos(b2)} ${200 + 132 * Math.sin(b2)}`);
+    arc.setAttribute("fill", "none"); arc.setAttribute("stroke", "#fff"); arc.setAttribute("stroke-width", "4"); arc.setAttribute("marker-end", "url(#ah)");
+    ring.appendChild(arc);
+    const u = document.createElementNS(NS, "use");
+    u.setAttribute("href", "#env"); u.setAttribute("transform", `translate(${x} ${y}) rotate(${(i % 2 ? 1 : -1) * 6})`);
+    ring.appendChild(u);
+  }
+
+  const views = ["join", "draw", "reveal"];
+  function show(v) {
+    if (!views.includes(v)) v = "join";
+    for (const k of views) {
+      $("p-" + k).hidden = k !== v;
+      $("t-" + k).setAttribute("aria-selected", String(k === v));
+      $("s-" + k).classList.toggle("now", k === v);
+    }
+  }
+  const slides = [...document.querySelectorAll(".slide")], dots = [...document.querySelectorAll("#i-dots i")];
+  let si = 0;
+  function slide(i) {
+    si = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => (s.hidden = k !== si));
+    dots.forEach((d, k) => d.classList.toggle("on", k === si));
+    $("i-prev").style.visibility = si === 0 ? "hidden" : "visible";
+    $("i-next").style.visibility = si === slides.length - 1 ? "hidden" : "visible";
+  }
+  function intro(on, i) {
+    document.body.classList.toggle("intro", on);
+    if (on) slide(i || 0);
+  }
+  $("i-next").addEventListener("click", () => slide(si + 1));
+  $("i-prev").addEventListener("click", () => slide(si - 1));
+  $("again").addEventListener("click", () => { intro(true, 0); $("intro").scrollIntoView({ block: "start" }); });
+  document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => {
+    intro(false); show(b.dataset.go);
+    $("p-" + b.dataset.go).scrollIntoView({ block: "start" });
+  }));
+  let forceOrg = false, linkCode = "", ready = false;
+  function route() {
+    const h = location.hash.slice(1);
+    const org = h === "draw" || forceOrg;
+    $("mode").textContent = org ? "친구 화면으로 보기" : "주최자 화면 열기";
+    document.body.classList.toggle("org", org);
+    if (org) { intro(false); show("draw"); $("lead").textContent = "주최자 화면이에요. 이 #draw 주소는 친구들에게 보내지 말고, 초대 메시지에 있는 주소를 보내주세요."; return; }
+    if (h === "reveal") { intro(false); show("reveal"); return; }
+    if (h.startsWith("r=")) {
+      intro(false); show("reveal");
+      try { linkCode = decodeURIComponent(h.slice(2)); } catch (e) { linkCode = h.slice(2); }
+      if (ready) applyLink();
+      return;
+    }
+    show("join");
+    intro(true, 0);
+  }
+  const leadText = $("lead").textContent;
+  $("mode").addEventListener("click", () => {
+    forceOrg = !document.body.classList.contains("org");
+    try { if (!forceOrg && location.hash === "#draw") history.replaceState(null, "", location.pathname + location.search); } catch (e) { }
+    if (!forceOrg) $("lead").textContent = leadText;
+    route(); window.scrollTo(0, 0);
+  });
+  document.querySelectorAll("[data-friend]").forEach((b) => b.addEventListener("click", () => {
+    forceOrg = false;
+    try { if (location.hash === "#draw") history.replaceState(null, "", location.pathname + location.search); } catch (e) { }
+    $("lead").textContent = leadText; route();
+    intro(false); show(b.dataset.friend);
+    if (b.dataset.friend === "reveal" && !$("r-code").value) { $("r-code").value = $("d-code").value; $("r-code").dispatchEvent(new Event("input")); }
+    window.scrollTo(0, 0);
+  }));
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => show(t.dataset.v)));
+  window.addEventListener("hashchange", route);
+  route();
+
+  document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+    const ta = $(b.dataset.copy);
+    const label = b.dataset.label || (b.dataset.label = b.textContent);
+    try { await navigator.clipboard.writeText(ta.value); b.textContent = "복사됐어요"; }
+    catch (e) { ta.focus(); ta.select(); b.textContent = "선택됨 · 길게 눌러 복사"; }
+    setTimeout(() => (b.textContent = label), 2500);
+  }));
+
+  const busy = (btn, on, label) => { btn.disabled = on; btn.textContent = on ? "암호화하는 중…" : label; };
+
+  $("p-join").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("j-name").value.replace(/\s+/g, ""), pw = $("j-pw").value, err = $("j-err"); err.textContent = "";
+    if (!name) return (err.textContent = "이름을 입력해 주세요.");
+    if (pw.length < 4) return (err.textContent = "비밀번호는 4자 이상으로 정해 주세요.");
+    if (pw !== $("j-pw2").value) return (err.textContent = "비밀번호 확인이 일치하지 않아요.");
+    busy($("j-go"), true);
+    try { $("j-code").value = await MNT.register(name, pw); $("j-out").hidden = false; $("j-form").hidden = true; $("j-pw").value = $("j-pw2").value = ""; }
+    catch (x) { err.textContent = "코드를 만들지 못했어요: " + x.message; }
+    busy($("j-go"), false, "참가 코드 만들기");
+  });
+
+  const norm = (s) => s.replace(/\s+/g, "");
+  const KEY = "manito-org";
+  const store = { get() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } },
+    set(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { } } };
+  const roster = () => [...new Set($("o-roster").value.split(/[,\n、，]+/).map((s) => s.trim()).filter(Boolean))];
+  const siteUrl = () => $("o-url").value.trim().replace(/#.*$/, "");
+  function save() { store.set({ roster: $("o-roster").value, url: $("o-url").value, codes: $("d-codes").value, note: $("d-note").value }); }
+  function invite() {
+    const names = roster(), url = siteUrl() || "(사이트 주소)";
+    $("o-invite").value = [
+      "연말 마니또 참가 등록해 줘!",
+      url,
+      "",
+      "1) 링크 열고 설명 넘기기 → 참가 등록",
+      "2) 이름이랑 비밀번호 정하기 (비밀번호는 꼭 기억!)",
+      "3) 나온 참가 코드를 이 방에 그대로 올려줘",
+      "",
+      names.length ? "이름은 꼭 이렇게 써줘: " + names.join(", ") : "",
+    ].filter((l, i, a) => l || a[i - 1]).join("\n").trim();
+    $("o1").classList.toggle("done", names.length >= 3 && !!siteUrl());
+  }
+  function check() {
+    const { regs, dup } = MNT.parseRegs($("d-codes").value), names = roster(), roll = $("o-roll");
+    const got = new Map(regs.map((r) => [norm(r.name), r]));
+    roll.textContent = "";
+    for (const n of names) {
+      const li = document.createElement("li"), s = document.createElement("span"), i = document.createElement("i");
+      const ok = got.has(norm(n)); li.className = ok ? "yes" : "";
+      s.textContent = n; i.textContent = ok ? "등록 ✓" : "아직"; li.append(s, i); roll.appendChild(li);
+    }
+    const want = new Set(names.map(norm)), extra = regs.filter((r) => !want.has(norm(r.name))).map((r) => r.name);
+    const have = names.filter((n) => got.has(norm(n))).length;
+    $("o-count").textContent = names.length ? `${names.length}명 중 ${have}명 등록` + (dup ? ` · 같은 이름으로 다시 올린 ${dup}건은 마지막 코드로 대체` : "")
+      : regs.length ? `${regs.length}명 인식됨 · 1단계에 명단을 적으면 빠진 사람을 확인할 수 있어요` : "";
+    $("o-extra").textContent = extra.length && names.length ? `명단에 없는 이름: ${extra.join(", ")} · 추첨에서 빠져요. 명단에 있는 친구의 오타라면 명단 이름 그대로 다시 등록해 달라고 해주세요.` : "";
+    const ready = names.length ? have === names.length : regs.length >= 3;
+    $("o2").classList.toggle("done", ready && regs.length >= 3);
+    return { regs: names.length ? names.map((n) => got.get(norm(n))).filter(Boolean) : regs, ready, have, names, extra };
+  }
+  (() => {
+    const s = store.get();
+    if (s.roster) $("o-roster").value = s.roster;
+    $("o-url").value = s.url || (/^https?:$/.test(location.protocol) && !/claude|usercontent/.test(location.host) ? location.origin + location.pathname : "");
+    if (s.codes) $("d-codes").value = s.codes;
+    if (s.note) $("d-note").value = s.note;
+    invite(); check();
+  })();
+  ["o-roster", "o-url"].forEach((id) => $(id).addEventListener("input", () => { invite(); check(); save(); }));
+  $("d-codes").addEventListener("input", () => { check(); save(); });
+  $("d-note").addEventListener("input", save);
+  $("p-draw").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const c = check(), err = $("d-err"); err.textContent = "";
+    if (c.names.length && c.have < c.names.length) return (err.textContent = `아직 ${c.names.length - c.have}명이 등록하지 않았어요. 2단계 목록을 확인해 주세요.`);
+    if (c.regs.length < 3) return (err.textContent = "참가 코드가 3개 이상 필요해요.");
+    if (!siteUrl()) return (err.textContent = "1단계에 사이트 주소를 적어주세요. 결과 링크를 만들 때 필요해요.");
+    busy($("d-go"), true);
+    try {
+      const code = await MNT.draw(c.regs, $("d-note").value.trim()), url = siteUrl();
+      $("d-code").value = (url ? [
+        "마니또 추첨 끝! 아래 링크 누르고 내 이름 고른 다음 비밀번호 넣으면 돼",
+        url + "#r=" + code,
+        "",
+        "링크가 잘려서 결과가 안 나오면: 링크를 눌러 열린 화면에 이 메시지를 통째로 복사해서 붙여넣기",
+      ] : []).join("\n");
+      $("d-sum").textContent = `${c.regs.length}명을 한 바퀴 원으로 배정해 각자의 열쇠로 잠갔어요. 배정표는 어디에도 남지 않았어요.`;
+      $("d-out").hidden = false; $("o4-wait").hidden = true;
+      $("o3").classList.add("done"); $("o4").scrollIntoView({ block: "start" });
+    } catch (x) { err.textContent = "추첨하지 못했어요: " + x.message; }
+    busy($("d-go"), false, "다시 추첨하기");
+  });
+
+  let res = null;
+  $("r-code").addEventListener("input", () => {
+    const sel = $("r-name"); res = null; sel.textContent = "";
+    const raw = $("r-code").value;
+    try { res = MNT.parseResult(raw); } catch (e) { res = null; }
+    $("r-hint").textContent = res ? `${res.rows.length}명의 결과 코드를 읽었어요.`
+      : /MNT1R\./.test(raw) ? "이건 참가 코드예요. 주최자가 나중에 올린 MNT1X 로 시작하는 결과 코드를 넣어주세요."
+      : /MNT1X\./.test(raw) ? "결과 코드가 중간에 잘렸어요. 주최자가 올린 메시지를 통째로 복사해서 여기에 붙여넣어 주세요."
+      : raw.trim() ? "결과 코드를 찾지 못했어요. 잘리지 않게 전체를 복사했는지 확인해 주세요." : "";
+    const o = document.createElement("option"); o.value = "";
+    o.textContent = res ? "이름을 골라주세요" : "결과 코드를 먼저 붙여넣어 주세요"; sel.appendChild(o);
+    if (res) for (const r of res.rows) { const op = document.createElement("option"); op.value = op.textContent = r.name; sel.appendChild(op); }
+    sel.disabled = !res; $("r-more").hidden = !res;
+  });
+  $("p-reveal").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = $("r-err"); err.textContent = ""; $("r-out").hidden = true;
+    if (!res) return (err.textContent = "결과 코드를 확인해 주세요.");
+    const name = $("r-name").value; if (!name) return (err.textContent = "내 이름을 골라주세요.");
+    busy($("r-go"), true);
+    try {
+      $("r-who").textContent = await MNT.reveal(res, name, $("r-pw").value);
+      $("r-note").textContent = res.note; $("r-note").hidden = !res.note;
+      $("r-out").hidden = false; $("r-form").hidden = true; $("r-pw").value = "";
+    } catch (x) { err.textContent = x.message; }
+    busy($("r-go"), false, "내 마니또 열기");
+  });
+  function applyLink() {
+    $("r-code").value = linkCode; $("r-code").dispatchEvent(new Event("input"));
+    const ok = !$("r-more").hidden;
+    $("r-paste").hidden = ok; $("r-linkok").hidden = !ok;
+  }
+  ready = true; if (linkCode) applyLink();
+  $("r-hide").addEventListener("click", () => { $("r-out").hidden = true; $("r-who").textContent = ""; $("r-form").hidden = false; });
+}
+</script>
+</body>
+</html>
