@@ -524,7 +524,17 @@ const MNT = (() => {
     intro(false); show(b.dataset.go);
     $("p-" + b.dataset.go).scrollIntoView({ block: "start" });
   }));
-  let forceOrg = false, linkCode = "", ready = false;
+  let forceOrg = false, linkCode = "", ready = false, gLoading = false;
+  async function loadG(id) {
+    const m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.host), seg = location.pathname.split("/")[1];
+    const ok = (t) => /MNT1X\./.test(t) ? t : Promise.reject(new Error("bad"));
+    if (m && seg) {
+      try { const r = await fetch(`https://api.github.com/repos/${m[1]}/${seg}/contents/r/${id}.txt`, { cache: "no-store", headers: { Accept: "application/vnd.github.raw+json" } }); if (r.ok) return ok(await r.text()); } catch (e) { }
+    }
+    const r2 = await fetch(new URL("r/" + id + ".txt", location.href.split(/[?#]/)[0]), { cache: "no-store" });
+    if (!r2.ok) throw new Error("not found");
+    return ok(await r2.text());
+  }
   const qr = new URLSearchParams(location.search).get("r");
   (() => {
     const qi = new URLSearchParams(location.search).get("i");
@@ -551,6 +561,12 @@ const MNT = (() => {
     document.body.classList.toggle("org", org);
     if (org) { intro(false); show("draw"); $("lead").textContent = "주최자 화면이에요. 이 #draw 주소는 친구들에게 보내지 말고, 초대 메시지에 있는 주소를 보내주세요."; return; }
     if (h === "reveal") { intro(false); show("reveal"); return; }
+    const qg = new URLSearchParams(location.search).get("g");
+    if (!h && qg && /^[0-9a-z]{1,12}$/.test(qg)) {
+      intro(false); show("reveal");
+      if (!gLoading) { gLoading = true; $("r-hint").textContent = "결과를 불러오는 중…"; loadG(qg).then((t) => { linkCode = t; if (ready) applyLink(); }, () => { $("r-hint").textContent = "결과를 불러오지 못했어요. 주최자에게 결과 메시지를 받아서 여기에 통째로 붙여넣어 주세요."; }); }
+      return;
+    }
     if (h.startsWith("r=")) {
       intro(false); show("reveal");
       try { linkCode = decodeURIComponent(h.slice(2)); } catch (e) { linkCode = h.slice(2); }
@@ -611,15 +627,16 @@ const MNT = (() => {
   const ghToken = () => { try { return localStorage.getItem(GHK) || ""; } catch (e) { return ""; } };
   const ghRepo = () => { const m = /^https:\/\/([a-z0-9-]+)\.github\.io\/([^/?#]+)/i.exec(siteUrl() || location.href); return m ? { o: m[1], r: m[2] } : null; };
   const ghHead = (t) => ({ Authorization: "Bearer " + t, Accept: "application/vnd.github+json" });
-  async function ghPut(obj) {
+  const ghPut = (obj) => ghWrite("current.json", JSON.stringify(obj), obj.at ? "manito: 추첨 반영" : "manito: 초기화");
+  async function ghWrite(path, text, message) {
     const t = ghToken(), rp = ghRepo();
     if (!t) return false;
     if (!rp) throw new Error("사이트 주소에서 저장소를 찾지 못했어요");
-    const api = `https://api.github.com/repos/${rp.o}/${rp.r}/contents/current.json`;
+    const api = `https://api.github.com/repos/${rp.o}/${rp.r}/contents/${path}`;
     let sha;
     const g = await fetch(api, { headers: ghHead(t), cache: "no-store" });
     if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw new Error("GitHub 확인 실패 (" + g.status + ")");
-    const body = { message: obj.at ? "manito: 추첨 반영" : "manito: 초기화", content: btoa(JSON.stringify(obj)) };
+    const body = { message, content: btoa(text) };
     if (sha) body.sha = sha;
     const r = await fetch(api, { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, ghHead(t)), body: JSON.stringify(body) });
     if (!r.ok) throw new Error("GitHub 반영 실패 (" + r.status + ")");
@@ -709,7 +726,7 @@ const MNT = (() => {
     try { localStorage.removeItem(KEY); } catch (e) { }
     $("o-roster").value = ""; $("d-codes").value = ""; $("o-title").value = ""; $("o-rules").value = "";
     $("o-url").value = /^https?:$/.test(location.protocol) && !/claude|usercontent/.test(location.host) ? location.origin + location.pathname : "";
-    $("d-code").value = ""; $("d-out").hidden = true; $("o4-wait").hidden = false; resultUrl = "";
+    $("d-code").value = ""; $("d-out").hidden = true; $("o4-wait").hidden = false; resultUrl = ""; cardUrl = ""; cardState = "none";
     ["d-err", "k-invite-err", "k-result-err"].forEach((id) => ($(id).textContent = ""));
     ["o1", "o2", "o3"].forEach((id) => $(id).classList.remove("done"));
     $("r-code").value = ""; $("r-code").dispatchEvent(new Event("input"));
@@ -735,9 +752,14 @@ const MNT = (() => {
       resultUrl = url + "?r=" + code;
       drawnAt = when(MNT.parseResult(code).at);
       const at = MNT.parseResult(code).at;
-      $("gh-sync").textContent = ghToken() ? "GitHub에 최신 추첨으로 반영하는 중…" : "";
-      ghPut({ at, n: c.regs.length }).then((done) => { if (done) $("gh-sync").textContent = "GitHub에 최신 추첨으로 반영했어요. 예전 결과 카드는 '지난 결과'로 표시돼요."; },
-        (x) => ($("gh-sync").textContent = "GitHub 반영은 실패했어요 (" + x.message + "). 결과는 그대로 보내도 돼요."));
+      cardUrl = ""; cardState = ghToken() ? "pending" : "none";
+      $("gh-sync").textContent = ghToken() ? "GitHub에 결과를 올리는 중…" : "";
+      const gid = at.toString(36);
+      ghWrite(`r/${gid}.txt`, code, "manito: 결과 파일").then((done) => done && ghPut({ at, n: c.regs.length })).then((done) => {
+        if (!done) return;
+        cardUrl = url + "?g=" + gid; cardState = "ok";
+        $("gh-sync").textContent = "GitHub에 올렸어요. 이제 카카오톡 카드로 보낼 수 있고, 예전 결과 카드는 '지난 결과'로 표시돼요.";
+      }, (x) => { cardState = "fail"; $("gh-sync").textContent = "GitHub 반영은 실패했어요 (" + x.message + "). 아래 메시지 복사하기로 보내주세요."; });
       $("d-code").value = (url ? [
         (gTitle() || "마니또") + " 추첨 끝! (" + drawnAt + ")",
         "아래 링크 누르고 내 이름 고른 다음 비밀번호 넣으면 돼",
@@ -754,7 +776,7 @@ const MNT = (() => {
 
   const KAKAO_KEY = "904fd866516c58bad863203836b3e003";
   const OG_IMG = "https://soyeon-log.github.io/manito/og.png?v=2";
-  let resultUrl = "", kakaoP = null;
+  let resultUrl = "", kakaoP = null, cardUrl = "", cardState = "none";
   function kakaoLoad() {
     if (kakaoP) return kakaoP;
     kakaoP = new Promise((ok, no) => {
@@ -788,8 +810,12 @@ const MNT = (() => {
     kshare("k-invite-err", { title: (gTitle() || "마니또") + "에 초대할게요", url: inviteUrl(), button: "참가 등록하러 가기" });
   });
   $("k-result").addEventListener("click", () => {
-    if (!resultUrl) return ($("k-result-err").textContent = "먼저 추첨해 주세요.");
-    kshare("k-result-err", { title: (gTitle() || "마니또") + " 추첨 끝!", desc: drawnAt + " · 버튼을 누르고 내 이름을 고른 뒤 비밀번호를 넣으면 내 마니또가 나와요.", url: resultUrl, button: "내 마니또 확인하기" });
+    const e2 = $("k-result-err");
+    if (!resultUrl) return (e2.textContent = "먼저 추첨해 주세요.");
+    if (cardState === "none") return (e2.textContent = "카카오톡 결과 카드는 아래 'GitHub 자동 반영'에 토큰을 저장해야 보낼 수 있어요. 지금은 메시지 복사하기로 보내주세요.");
+    if (cardState === "pending") return (e2.textContent = "GitHub에 결과를 올리는 중이에요. 잠시 후 다시 눌러주세요.");
+    if (cardState === "fail") return (e2.textContent = "GitHub에 올리지 못해서 카드로 보낼 수 없어요. 메시지 복사하기로 보내주세요.");
+    kshare("k-result-err", { title: (gTitle() || "마니또") + " 추첨 끝!", desc: drawnAt + " · 버튼을 누르고 내 이름을 고른 뒤 비밀번호를 넣으면 내 마니또가 나와요.", url: cardUrl, button: "내 마니또 확인하기" });
   });
 
   let res = null, fresh = null;
