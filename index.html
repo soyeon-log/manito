@@ -532,13 +532,20 @@ const MNT = (() => {
   function linkFail(t) { document.documentElement.classList.remove("linkmode"); $("r-wait").hidden = true; $("r-linkok").hidden = true; $("r-paste").hidden = false; $("r-hint").textContent = t; }
   async function loadG(id) {
     const m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.host), seg = location.pathname.split("/")[1];
-    const ok = (t) => /MNT1X\./.test(t) ? t : Promise.reject(new Error("bad"));
-    if (m && seg) {
-      try { const r = await fetch(`https://api.github.com/repos/${m[1]}/${seg}/contents/r/${id}.txt`, { cache: "no-store", headers: { Accept: "application/vnd.github.raw+json" } }); if (r.ok) return ok(await r.text()); } catch (e) { }
+    const good = (t) => /MNT1X\./.test(t);
+    const get = async (u, opt) => { try { const r = await fetch(u, Object.assign({ cache: "no-store" }, opt)); if (r.ok) { const t = await r.text(); if (good(t)) return t; } } catch (e) { } return ""; };
+    const raw = m && seg ? `https://raw.githubusercontent.com/${m[1]}/${seg}/HEAD/r/${id}.txt` : "";
+    const rawMain = m && seg ? `https://raw.githubusercontent.com/${m[1]}/${seg}/main/r/${id}.txt` : "";
+    const api = m && seg ? `https://api.github.com/repos/${m[1]}/${seg}/contents/r/${id}.txt` : "";
+    const site = new URL("r/" + id + ".txt", location.href.split(/[?#]/)[0]).href;
+    const t0 = Date.now();
+    for (let k = 0; Date.now() - t0 < 120000; k++) {
+      const t = (raw && await get(raw)) || (rawMain && await get(rawMain)) || (k === 0 && api && await get(api, { headers: { Accept: "application/vnd.github.raw+json" } })) || await get(site);
+      if (t) return t;
+      if (k === 0) linkWait("결과를 준비하는 중이에요. 방금 추첨했다면 1분 정도 걸릴 수 있어요…");
+      await new Promise((ok) => setTimeout(ok, k < 5 ? 3000 : 6000));
     }
-    const r2 = await fetch(new URL("r/" + id + ".txt", location.href.split(/[?#]/)[0]), { cache: "no-store" });
-    if (!r2.ok) throw new Error("not found");
-    return ok(await r2.text());
+    throw new Error("not found");
   }
   const qr = new URLSearchParams(location.search).get("r");
   (() => {
@@ -669,8 +676,9 @@ const MNT = (() => {
     const m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.host), seg = location.pathname.split("/")[1];
     if (!m || !seg) return null;
     try {
-      const r = await fetch(`https://api.github.com/repos/${m[1]}/${seg}/contents/current.json`, { cache: "no-store", headers: { Accept: "application/vnd.github.raw+json" } });
-      if (!r.ok) return null;
+      let r = await fetch(`https://api.github.com/repos/${m[1]}/${seg}/contents/current.json`, { cache: "no-store", headers: { Accept: "application/vnd.github.raw+json" } }).catch(() => null);
+      if (!r || !r.ok) r = await fetch(`https://raw.githubusercontent.com/${m[1]}/${seg}/HEAD/current.json`, { cache: "no-store" }).catch(() => null);
+      if (!r || !r.ok) return null;
       const j = await r.json(); return typeof j.at === "number" ? j : null;
     } catch (e) { return null; }
   }
