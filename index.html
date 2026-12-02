@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>우리끼리 마니또</title>
+<script>try{if(/[?&](g|r)=/.test(location.search)||/^#r=/.test(location.hash))document.documentElement.classList.add("linkmode")}catch(e){}</script>
 <meta name="description" content="주최자도 모르게 짝을 뽑는 마니또. 링크를 눌러 참가 등록해 주세요.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="우리끼리 마니또">
@@ -38,6 +39,7 @@ h1{font:400 clamp(38px,6vw,56px)/1.05 Jua,sans-serif;letter-spacing:-.01em;margi
 .steps b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--red);font:400 18px Jua,sans-serif}
 .steps span{padding-top:5px}
 body:not(.org) #t-draw{display:none}
+.linkmode #r-paste,.linkmode #intro,.linkmode #p-join{display:none}
 .btn.kakao{background:#FEE500;color:#191919}
 .btn.kakao:hover{background:#f2d900}
 .kbox{margin-top:6px}
@@ -50,7 +52,7 @@ body:not(.org):not(.intro) .hero h1{font-size:26px;margin:0}
 body:not(.org):not(.intro) .main{padding-top:18px}
 body:not(.org):not(.intro) .main .wrap{grid-template-columns:minmax(0,1fr);max-width:560px}
 body:not(.org):not(.intro) #again{margin:0 0 10px}
-#j-form[hidden],#i-rules[hidden],.reveal[hidden],#r-form[hidden],#r-more[hidden],#r-paste[hidden],#r-linkok[hidden],#r-at[hidden],#r-stale[hidden]{display:none}
+#j-form[hidden],#i-rules[hidden],.reveal[hidden],#r-form[hidden],#r-more[hidden],#r-paste[hidden],#r-linkok[hidden],#r-at[hidden],#r-stale[hidden],#r-wait[hidden]{display:none}
 #p-join .tip{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;margin:4px 0 0}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px}
 .link.mute{color:var(--mute);font-weight:400;font-size:14px}
@@ -332,6 +334,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
         <h2>내 마니또 확인</h2>
         <p class="ok" id="r-linkok" hidden>결과를 불러왔어요. 내 이름을 고르고 비밀번호를 넣어주세요.</p>
         <p class="err" id="r-stale" hidden></p>
+        <p class="hint" id="r-wait" hidden></p>
         <div id="r-paste">
         <label for="r-code">주최자가 올린 메시지 붙여넣기</label>
         <textarea id="r-code" placeholder="메시지를 통째로 복사해서 붙여넣어 주세요"></textarea>
@@ -525,6 +528,8 @@ const MNT = (() => {
     $("p-" + b.dataset.go).scrollIntoView({ block: "start" });
   }));
   let forceOrg = false, linkCode = "", ready = false, gLoading = false;
+  function linkWait(t) { $("r-paste").hidden = true; $("r-linkok").hidden = true; $("r-wait").textContent = t; $("r-wait").hidden = false; }
+  function linkFail(t) { document.documentElement.classList.remove("linkmode"); $("r-wait").hidden = true; $("r-linkok").hidden = true; $("r-paste").hidden = false; $("r-hint").textContent = t; }
   async function loadG(id) {
     const m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.host), seg = location.pathname.split("/")[1];
     const ok = (t) => /MNT1X\./.test(t) ? t : Promise.reject(new Error("bad"));
@@ -564,12 +569,13 @@ const MNT = (() => {
     const qg = new URLSearchParams(location.search).get("g");
     if (!h && qg && /^[0-9a-z]{1,12}$/.test(qg)) {
       intro(false); show("reveal");
-      if (!gLoading) { gLoading = true; $("r-hint").textContent = "결과를 불러오는 중…"; loadG(qg).then((t) => { linkCode = t; if (ready) applyLink(); }, () => { $("r-hint").textContent = "결과를 불러오지 못했어요. 주최자에게 결과 메시지를 받아서 여기에 통째로 붙여넣어 주세요."; }); }
+      if (!gLoading) { gLoading = true; linkWait("결과를 불러오는 중…"); loadG(qg).then((t) => { linkCode = t; if (ready) applyLink(); }, () => { linkFail("결과를 불러오지 못했어요. 주최자에게 결과 메시지를 받아서 여기에 통째로 붙여넣어 주세요."); }); }
       return;
     }
     if (h.startsWith("r=")) {
       intro(false); show("reveal");
       try { linkCode = decodeURIComponent(h.slice(2)); } catch (e) { linkCode = h.slice(2); }
+      linkWait("결과를 불러오는 중…");
       if (ready) applyLink();
       return;
     }
@@ -839,9 +845,12 @@ const MNT = (() => {
     fresh = null; $("r-stale").hidden = true;
     if (!res || !res.at) { $("r-more").hidden = !res; return; }
     const mine = res, fromLink = raw === linkCode;
-    $("r-more").hidden = true; $("r-hint").textContent = "최신 결과인지 확인하는 중…";
+    $("r-more").hidden = true;
+    if (fromLink) linkWait("최신 결과인지 확인하는 중…"); else $("r-hint").textContent = "최신 결과인지 확인하는 중…";
     let settled = false;
-    const open = () => { if (settled || res !== mine) return; settled = true; $("r-hint").textContent = `${mine.rows.length}명의 결과 코드를 읽었어요.`; $("r-more").hidden = false; if (fromLink) { $("r-paste").hidden = true; $("r-linkok").hidden = false; } paintAt(); };
+    const open = () => { if (settled || res !== mine) return; settled = true; $("r-more").hidden = false;
+      if (fromLink) { $("r-wait").hidden = true; $("r-paste").hidden = true; $("r-linkok").hidden = false; } else $("r-hint").textContent = `${mine.rows.length}명의 결과 코드를 읽었어요.`;
+      paintAt(); };
     setTimeout(open, 4000);
     ghCurrent().then((cur) => {
       if (settled || res !== mine) return;
@@ -852,7 +861,7 @@ const MNT = (() => {
       const st = $("r-stale");
       st.textContent = fresh === "reset" ? "주최자가 이 마니또를 초기화했어요. 이 결과는 지난 결과이니, 새 결과를 기다려 주세요."
         : `지난 결과예요. 주최자가 ${when(cur.at).replace(" 추첨", "")}에 다시 추첨했어요. 가장 최근에 받은 카드로 확인해 주세요.`;
-      st.hidden = false; $("r-more").hidden = true; $("r-linkok").hidden = true; $("r-hint").textContent = "";
+      st.hidden = false; $("r-more").hidden = true; $("r-linkok").hidden = true; $("r-wait").hidden = true; $("r-hint").textContent = "";
       if (fromLink) $("r-paste").hidden = true;
     });
   });
@@ -872,9 +881,8 @@ const MNT = (() => {
   });
   function applyLink() {
     $("r-code").value = linkCode; $("r-code").dispatchEvent(new Event("input"));
-    const ok = !!res;
-    if (!ok) { $("r-paste").hidden = false; $("r-linkok").hidden = true; return; }
-    if (!res.at) { $("r-paste").hidden = true; $("r-linkok").hidden = false; }
+    if (!res) return linkFail(/MNT1X\./.test(linkCode) ? "결과 코드가 중간에 잘렸어요. 주최자가 보낸 메시지를 통째로 복사해서 여기에 붙여넣어 주세요." : "결과를 찾지 못했어요. 주최자가 보낸 메시지를 통째로 복사해서 여기에 붙여넣어 주세요.");
+    if (!res.at) { $("r-wait").hidden = true; $("r-paste").hidden = true; $("r-linkok").hidden = false; }
     if (res.at) $("r-linkok").textContent = `결과를 불러왔어요 (${when(res.at)}). 내 이름을 고르고 비밀번호를 넣어주세요.`;
   }
   ready = true; if (linkCode) applyLink();
